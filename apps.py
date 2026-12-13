@@ -14,7 +14,7 @@ st.set_page_config(
     layout="wide",
 )
 
-MODEL_PATH = Path(__file__).parent / "model_knn_properti_bandung.json"
+MODEL_PATH = Path(__file__).parent / "knn_models.json"
 
 
 # =========================================================
