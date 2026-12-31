@@ -1,0 +1,2 @@
+- Prefers clean, flat, easy-to-read code with explicit loops and named intermediate variables over clever one-liners; for pandas, favors native operations such as `groupby`, `iloc`, and `ignore_index=True` over manual index tracking. Confidence: 0.95
+- Prefers preserving existing imports and avoiding new third-party dependencies during refactors; for code-only requests, wants the cleaned code followed only by a brief bullet list of simplifications. Confidence: 0.93

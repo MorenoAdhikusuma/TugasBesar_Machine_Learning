@@ -9,7 +9,6 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Klasifikasi Harga Properti Bandung",
-    page_icon="🏡",
     layout="wide",
 )
 
@@ -141,23 +140,61 @@ st.caption(
 
 metrics = model.get("metrik_test", {})
 if metrics:
-    st.subheader("Evaluasi Model pada Data Test")
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Akurasi", f"{metrics.get('accuracy', 0):.2%}")
-    col2.metric("Precision Macro", f"{metrics.get('precision_macro', 0):.2%}")
-    col3.metric("Recall Macro", f"{metrics.get('recall_macro', 0):.2%}")
-    col4.metric("F1-score Macro", f"{metrics.get('f1_macro', 0):.2%}")
-
-    st.markdown("**Metrik per kelas**")
-    metric_rows = [
-        {
-            "Kelas": label,
-            "Precision": scores["precision"],
-            "Recall": scores["recall"],
-            "F1-score": scores["f1"],
+    st.subheader("Perbandingan Cross-Validation")
+    cv_results = model.get("perbandingan_cv", {})
+    if cv_results:
+        cv_rows = []
+        metric_names = {
+            "accuracy": "Akurasi",
+            "precision_macro": "Precision macro",
+            "recall_macro": "Recall macro",
+            "f1_macro": "F1 macro",
         }
-        for label, scores in metrics["per_kelas"].items()
+        for model_name, scores in cv_results.items():
+            row = {"Model": model_name}
+            for key, label in metric_names.items():
+                row[label] = f"{scores[key]['mean']:.3f} ± {scores[key]['std']:.3f}"
+            cv_rows.append(row)
+        st.dataframe(cv_rows, hide_index=True, use_container_width=True)
+    else:
+        st.info("Hasil cross-validation belum tersedia. Jalankan semua cell notebook untuk memperbarui knn_model.json.")
+
+    test_results = model.get("metrik_test_model", {"KNN": metrics})
+    st.subheader("Perbandingan pada Data Test")
+    test_rows = [
+        {
+            "Model": name,
+            "Akurasi": scores["accuracy"],
+            "Precision macro": scores["precision_macro"],
+            "Recall macro": scores["recall_macro"],
+            "F1 macro": scores["f1_macro"],
+        }
+        for name, scores in test_results.items()
     ]
+    st.dataframe(
+        test_rows,
+        hide_index=True,
+        column_config={
+            column: st.column_config.NumberColumn(format="%.4f")
+            for column in ["Akurasi", "Precision macro", "Recall macro", "F1 macro"]
+        },
+        use_container_width=True,
+    )
+
+    st.markdown("**Metrik per kelas pada data test**")
+    metric_rows = []
+    for model_name, model_metrics in test_results.items():
+        for index, (label, scores) in enumerate(model_metrics["per_kelas"].items()):
+            metric_rows.append(
+                {
+                    "Model": model_name,
+                    "Kelas": label,
+                    "Support": sum(model_metrics["confusion_matrix"][index]),
+                    "Precision": scores["precision"],
+                    "Recall": scores["recall"],
+                    "F1-score": scores["f1"],
+                }
+            )
     st.dataframe(
         metric_rows,
         hide_index=True,
@@ -170,9 +207,11 @@ if metrics:
     )
 
     if EVALUATION_PLOT_PATH.is_file():
-        st.image(str(EVALUATION_PLOT_PATH), caption="Visualisasi evaluasi KNN pada data test")
+        st.image(str(EVALUATION_PLOT_PATH), caption="Cross-validation dan confusion matrix data test")
     else:
         st.warning("Gambar evaluasi belum tersedia. Jalankan semua cell notebook untuk membuat evaluasi_knn.png.")
+
+    st.caption("Cross-validation menggunakan fold stratified dengan preprocessing yang dipasang ulang di setiap fold. Skor test berasal dari holdout terpisah.")
 
 st.divider()
 st.subheader("Masukkan Spesifikasi Properti")

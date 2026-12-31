@@ -1,6 +1,6 @@
 # Klasifikasi Harga Properti Bandung
 
-Proyek tugas besar AI TK4805 untuk mengklasifikasikan harga properti di Bandung dengan **K-Nearest Neighbors (KNN) klasifikasi murni Python** dan encoding kategori **Bag of Words (BoW)**. Proyek ini tidak memakai scikit-learn atau library KNN siap pakai.
+Proyek tugas besar AI TK4805 untuk mengklasifikasikan harga properti di Bandung dengan **K-Nearest Neighbors (KNN)** dan pembanding **Gaussian Naive Bayes** murni Python, menggunakan encoding kategori **Bag of Words (BoW)**. Proyek ini tidak memakai scikit-learn atau library classifier siap pakai.
 
 ## Dataset dan target
 
@@ -10,9 +10,9 @@ Notebook menggunakan `clean_df.csv` yang tersedia di repository. Kolom `Price` d
 
 1. Instal dependensi dengan `pip install -r requirements.txt`.
 2. Buka `Tubes_AI_BoW.ipynb` dari folder proyek.
-3. Jalankan semua cell dari awal hingga akhir. Notebook membersihkan data, membagi train/validation/test, memilih `k` hanya dari validation, mengevaluasi test set, menampilkan visualisasi, mengekspor `knn_model.json`, dan menyimpan grafik evaluasi `evaluasi_knn.png`.
+3. Jalankan semua cell dari awal hingga akhir. Notebook membersihkan data, membagi train/validation/test, memilih `k` pada validation, membandingkan KNN dan Gaussian Naive Bayes dengan stratified 5-fold cross-validation, mengevaluasi keduanya pada test set terpisah, lalu mengekspor `knn_model.json` dan grafik `evaluasi_knn.png`.
 
-KNN, jarak Euclidean, voting mayoritas, pemilihan `k`, dan metrik klasifikasi diimplementasikan explicit dengan Python. Sampel 1.000 baris dipilih secara deterministik agar perhitungan brute-force dan validasi notebook tetap praktis; ubah `BATAS_DATA` di notebook menjadi `None` untuk memakai seluruh data.
+KNN, Gaussian Naive Bayes, preprocessing, dan metrik klasifikasi diimplementasikan dengan Python. Vocabulary dan normalisasi dipasang ulang hanya pada data training setiap fold. Tabel dan grafik menampilkan akurasi, macro precision, macro recall, macro F1, dan confusion matrix. Sampel 1.000 baris dipilih secara deterministik agar perhitungan tetap praktis; ubah `BATAS_DATA` menjadi `None` untuk memakai seluruh data.
 
 ## Menjalankan aplikasi Streamlit
 
@@ -23,4 +23,4 @@ pip install -r requirements.txt
 streamlit run apps.py
 ```
 
-Aplikasi menerima spesifikasi properti dan lokasi, mengulang encoding/scaling yang sama dengan notebook, lalu menampilkan kelas harga hasil KNN, metrik test per kelas, visualisasi evaluasi, dan tetangga terdekat.
+Aplikasi menerima spesifikasi properti dan lokasi, mengulang encoding/scaling yang sama dengan notebook, lalu menampilkan perbandingan metrik cross-validation dan test, visualisasi evaluasi, serta prediksi KNN beserta tetangga terdekat.
