@@ -140,6 +140,16 @@ st.caption(
 
 metrics = model.get("metrik_test", {})
 if metrics:
+    metric_columns = st.columns(4)
+    metric_cards = [
+        ("Accuracy", metrics["accuracy"]),
+        ("Precision (macro)", metrics["precision_macro"]),
+        ("Recall (macro)", metrics["recall_macro"]),
+        ("F1-Score (macro)", metrics["f1_macro"]),
+    ]
+    for column, (label, value) in zip(metric_columns, metric_cards):
+        column.metric(label, f"{value:.4f}")
+
     st.subheader("Perbandingan Cross-Validation")
     cv_results = model.get("perbandingan_cv", {})
     if cv_results:
